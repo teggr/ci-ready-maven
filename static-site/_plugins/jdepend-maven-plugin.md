@@ -7,7 +7,7 @@ name: JDepend Maven Plugin
 category: Static Analysis
 type: Maven Plugin
 mavenCoordinates: org.codehaus.mojo:jdepend-maven-plugin
-lastRelease: "2.2.1"
+lastRelease: "2.3.0"
 learnMoreText: JDepend Maven Plugin Documentation
 learnMoreHref: https://www.mojohaus.org/jdepend-maven-plugin/
 tags:
