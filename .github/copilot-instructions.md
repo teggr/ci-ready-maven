@@ -73,11 +73,11 @@ The body of each Markdown file must include:
 
 ## Build Process
 
-Run these commands from the repository root. The root build generates the site through the Electrostatic Maven plugin (version `0.0.5`), bound to `generate-resources` only in the static-site module:
+Run these commands from the repository root. The root build generates the site through the Electrostatic Maven plugin (version `0.0.6`), bound to `generate-resources` only in the static-site module:
 
 ```bash
 mvn -B -ntp clean verify
-mvn -pl static-site io.github.teggr:electrostatic-maven-plugin:0.0.5:serve -Delectrostatic.baseUrl=http://localhost:8080
+mvn -pl static-site io.github.teggr:electrostatic-maven-plugin:0.0.6:serve -Delectrostatic.baseUrl=http://localhost:8080
 ```
 
 To generate only the site, use `mvn -B -ntp -pl static-site generate-resources`. The Maven plugin reads `static-site/` and writes to `static-site/target/generated-site/` as configured in `static-site/pom.xml`. Local CSS overrides under `static-site/_static/` are included automatically.
