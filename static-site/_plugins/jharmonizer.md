@@ -7,7 +7,7 @@ name: JHarmonizer
 category: Source Code Policy
 type: Maven Plugin / CLI Tool
 mavenCoordinates: io.github.lemon-ant.jharmonizer:jharmonizer-maven-plugin
-lastRelease: "1.0.1"
+lastRelease: "1.1.0"
 learnMoreText: JHarmonizer on GitHub
 learnMoreHref: https://github.com/lemon-ant/JHarmonizer
 tags:
