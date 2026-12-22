@@ -7,7 +7,7 @@ name: Animal Sniffer Maven Plugin
 category: Static Analysis
 type: Maven Plugin
 mavenCoordinates: org.codehaus.mojo:animal-sniffer-maven-plugin
-lastRelease: "1.29.2"
+lastRelease: "1.30.0"
 learnMoreText: Animal Sniffer Maven Plugin Documentation
 learnMoreHref: https://www.mojohaus.org/animal-sniffer/animal-sniffer-maven-plugin/
 tags:
