@@ -83,7 +83,7 @@ The body of each file is a description followed by a `## Code Example` section w
 
 ## Building the Site
 
-The site is generated with the [Electrostatic](https://github.com/teggr/electrostatic) Maven plugin (version `0.0.5`), bound to the static-site module's `generate-resources` phase. Content is sourced from `static-site/_guides/` and `static-site/_plugins/` and rendered to `static-site/target/generated-site/`.
+The site is generated with the [Electrostatic](https://github.com/teggr/electrostatic) Maven plugin (version `0.0.6`), bound to the static-site module's `generate-resources` phase. Content is sourced from `static-site/_guides/` and `static-site/_plugins/` and rendered to `static-site/target/generated-site/`.
 
 Build all modules from the repository root:
 
@@ -94,7 +94,7 @@ Build all modules from the repository root:
 To generate only the site, run `mvn -B -ntp -pl static-site generate-resources`. For local preview, also run from the repository root:
 
 ```bash
-mvn -pl static-site io.github.teggr:electrostatic-maven-plugin:0.0.5:serve -Delectrostatic.baseUrl=http://localhost:8080 -Delectrostatic.watch=true
+mvn -pl static-site io.github.teggr:electrostatic-maven-plugin:0.0.6:serve -Delectrostatic.baseUrl=http://localhost:8080 -Delectrostatic.watch=true
 ```
 
 The Maven configuration in `static-site/pom.xml` points Electrostatic at that module's directory and writes output to `static-site/target/generated-site/`. GitHub Actions runs the root reactor build and uploads only that generated directory to GitHub Pages on every push to `main` (or a manual workflow run). The published site remains at **https://teggr.github.io/ci-ready-maven/**; the module folder is not part of the public URL.
