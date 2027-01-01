@@ -7,7 +7,7 @@ name: Maven Source Plugin
 category: Build / CI
 type: Maven Plugin (Apache)
 mavenCoordinates: org.apache.maven.plugins:maven-source-plugin
-lastRelease: "3.4.0"
+lastRelease: "3.5.0"
 learnMoreText: Maven Source Plugin Documentation
 learnMoreHref: https://maven.apache.org/plugins/maven-source-plugin/
 tags:
