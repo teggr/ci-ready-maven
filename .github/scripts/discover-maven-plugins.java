@@ -4,11 +4,13 @@
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
+import java.net.ConnectException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -33,6 +35,9 @@ class DiscoverMavenPlugins {
   private static final int DAYS_BACK = 180;
   private static final int PAGE_SIZE = 200;
   private static final int MAX_PAGES = 40;
+  private static final int MAX_ATTEMPTS = 5;
+  // Maven Central search pages have been observed taking over 30 seconds.
+  private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(90);
   private static final Pattern COORDINATES =
       Pattern.compile("(?m)^mavenCoordinates:[ \\t]*(?:\"([^\"]*)\"|'([^']*)'|([^\\s#]+))");
   private static final HttpClient HTTP =
@@ -139,20 +144,36 @@ class DiscoverMavenPlugins {
   }
 
   private static JsonNode getJson(String url) throws IOException, InterruptedException {
-    HttpResponse<String> response =
-        HTTP.send(
-            HttpRequest.newBuilder(URI.create(url))
-                .timeout(Duration.ofSeconds(30))
-                .header("Accept", "application/json")
-                .header("User-Agent", "ci-ready-maven-plugin-discovery")
-                .GET()
-                .build(),
-            HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-    if (response.statusCode() != 200) {
-      throw new IOException(
-          "Maven Central search returned HTTP " + response.statusCode() + " for " + url);
+    HttpRequest request =
+        HttpRequest.newBuilder(URI.create(url))
+            .timeout(REQUEST_TIMEOUT)
+            .header("Accept", "application/json")
+            .header("User-Agent", "ci-ready-maven-plugin-discovery")
+            .GET()
+            .build();
+    IOException failure = null;
+    for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      try {
+        HttpResponse<String> response =
+            HTTP.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        int status = response.statusCode();
+        if (status == 200) {
+          return JSON.readTree(response.body());
+        }
+        failure = new IOException("Maven Central search returned HTTP " + status + " for " + url);
+        if (status != 429 && status < 500) {
+          throw failure;
+        }
+      } catch (HttpTimeoutException | ConnectException e) {
+        failure = e;
+      }
+      if (attempt < MAX_ATTEMPTS) {
+        System.err.printf(
+            "Attempt %d/%d failed (%s); retrying%n", attempt, MAX_ATTEMPTS, failure);
+        Thread.sleep(Duration.ofSeconds(5L * attempt));
+      }
     }
-    return JSON.readTree(response.body());
+    throw failure;
   }
 
   private static String text(JsonNode node, String field) {

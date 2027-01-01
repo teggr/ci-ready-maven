@@ -3,10 +3,12 @@
 
 import java.io.IOException;
 import java.io.StringReader;
+import java.net.ConnectException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -40,6 +42,7 @@ class AuditReleases {
           "(?i)(?:^|[._-])(alpha|beta|rc|cr|snapshot|preview|milestone|m|ea|dev|nightly)(?:[._-]?\\d+)?(?:$|[._-])");
   private static final Pattern COORDINATE =
       Pattern.compile("[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*:[A-Za-z0-9_.-]+");
+  private static final int MAX_ATTEMPTS = 5;
   private static final HttpClient HTTP =
       HttpClient.newBuilder()
           .connectTimeout(Duration.ofSeconds(20))
@@ -197,21 +200,41 @@ class AuditReleases {
 
   private static List<String> getPublishedVersions(String url)
       throws IOException, InterruptedException, ParserConfigurationException, SAXException {
-    HttpResponse<String> response =
-        HTTP.send(
-            HttpRequest.newBuilder(URI.create(url))
-                .timeout(Duration.ofSeconds(30))
-                .header("Accept", "application/xml")
-                .header("User-Agent", "ci-ready-maven-release-audit")
-                .GET()
-                .build(),
-            HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-    if (response.statusCode() == 404) {
-      throw new NotFoundException(url);
+    HttpRequest request =
+        HttpRequest.newBuilder(URI.create(url))
+            .timeout(Duration.ofSeconds(60))
+            .header("Accept", "application/xml")
+            .header("User-Agent", "ci-ready-maven-release-audit")
+            .GET()
+            .build();
+    HttpResponse<String> response = null;
+    IOException failure = null;
+    for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      try {
+        response = HTTP.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        int status = response.statusCode();
+        if (status == 404) {
+          throw new NotFoundException(url);
+        }
+        if (status == 200) {
+          break;
+        }
+        failure = new IOException("Maven Central returned HTTP " + status + " for " + url);
+        if (status != 429 && status < 500) {
+          throw failure;
+        }
+      } catch (HttpTimeoutException | ConnectException e) {
+        failure = e;
+      }
+      response = null;
+      if (attempt < MAX_ATTEMPTS) {
+        System.err.printf(
+            "Attempt %d/%d failed (%s); retrying%n", attempt, MAX_ATTEMPTS, failure);
+        Thread.sleep(Duration.ofSeconds(5L * attempt));
+      }
     }
-    if (response.statusCode() != 200) {
-      throw new IOException(
-          "Maven Central returned HTTP " + response.statusCode() + " for " + url);
+    if (response == null) {
+      throw failure;
     }
 
     DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();

@@ -43,6 +43,8 @@ steps:
     uses: jbangdev/setup-jbang@v0.1.1
     with:
       version: "0.142.0"
+  - name: Resolve JBang dependencies
+    run: .github/scripts/retry.sh jbang build .github/scripts/discover-maven-plugins.java
   - name: Collect Maven Central candidates
     run: jbang .github/scripts/discover-maven-plugins.java
 ---
