@@ -44,6 +44,8 @@ steps:
     uses: jbangdev/setup-jbang@v0.1.1
     with:
       version: "0.142.0"
+  - name: Resolve JBang dependencies
+    run: .github/scripts/retry.sh jbang build .github/scripts/audit-releases.java
   - name: Audit catalogue releases
     shell: bash
     run: |
