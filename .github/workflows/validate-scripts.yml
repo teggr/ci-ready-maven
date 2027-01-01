@@ -1,0 +1,36 @@
+name: Validate Catalogue Scripts
+
+on:
+  pull_request:
+    paths:
+      - ".github/scripts/**"
+      - ".github/workflows/validate-scripts.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v6.1.0
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up JBang
+        uses: jbangdev/setup-jbang@v0.1.1
+        with:
+          version: "0.142.0"
+
+      - name: Test retry helper
+        run: .github/scripts/retry-test.sh
+
+      - name: Build catalogue scripts
+        run: |
+          .github/scripts/retry.sh jbang build .github/scripts/audit-releases.java
+          .github/scripts/retry.sh jbang build .github/scripts/discover-maven-plugins.java
