@@ -7,7 +7,7 @@ name: PIT Mutation Testing
 category: Coverage
 type: Maven Plugin
 mavenCoordinates: org.pitest:pitest-maven
-lastRelease: "1.31.0"
+lastRelease: "1.31.1"
 learnMoreText: PIT Maven Plugin Documentation
 learnMoreHref: https://pitest.org/quickstart/maven/
 tags:

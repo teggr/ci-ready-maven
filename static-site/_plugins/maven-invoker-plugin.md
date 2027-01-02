@@ -7,7 +7,7 @@ name: Maven Invoker Plugin
 category: CI / Build
 type: Maven Plugin (Apache)
 mavenCoordinates: org.apache.maven.plugins:maven-invoker-plugin
-lastRelease: "3.10.1"
+lastRelease: "3.11.0"
 learnMoreText: Maven Invoker Plugin Documentation
 learnMoreHref: https://maven.apache.org/plugins/maven-invoker-plugin/
 tags:

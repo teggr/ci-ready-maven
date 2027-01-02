@@ -7,7 +7,7 @@ name: Maven Wrapper Plugin
 category: CI / Build
 type: Maven Plugin (Apache)
 mavenCoordinates: org.apache.maven.plugins:maven-wrapper-plugin
-lastRelease: "3.3.4"
+lastRelease: "3.4.0"
 learnMoreText: Maven Wrapper Documentation
 learnMoreHref: https://maven.apache.org/wrapper/
 tags:

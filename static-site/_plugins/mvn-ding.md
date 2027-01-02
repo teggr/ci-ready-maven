@@ -7,7 +7,7 @@ name: mvn-ding
 category: Static Analysis
 type: Maven Plugin
 mavenCoordinates: dev.omatheusmesmo:mvn-ding
-lastRelease: "0.1.0"
+lastRelease: "0.2.0"
 learnMoreText: mvn-ding on GitHub
 learnMoreHref: https://github.com/omatheusmesmo/mvn-ding
 tags:
