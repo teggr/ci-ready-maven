@@ -36,7 +36,7 @@ safe-outputs:
 
 steps:
   - name: Set up Java 25
-    uses: actions/setup-java@v6.1.0
+    uses: actions/setup-java@v6.3.0
     with:
       distribution: temurin
       java-version: "25"
